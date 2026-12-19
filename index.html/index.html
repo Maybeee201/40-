@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>今日份单词复习 - 每日40词(带词性)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 16px; color: #333; user-select: none;
+        }
+        .header {
+            width: 100%; max-width: 500px; display: flex; justify-content: space-between;
+            align-items: center; color: #fff; margin-bottom: 12px; font-size: 14px; opacity: 0.95;
+        }
+        .progress-bar {
+            flex: 1; height: 6px; background: rgba(255,255,255,0.3);
+            border-radius: 3px; margin: 0 12px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #fff; width: 0%;
+            transition: width 0.3s ease; border-radius: 3px;
+        }
+        .scene { width: 100%; max-width: 500px; min-height: 520px; position: relative; }
+        .card {
+            width: 100%; min-height: 520px; background: #fff; border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 26px 22px; text-align: center; position: relative; overflow: hidden;
+        }
+        .welcome-title { font-size: 30px; font-weight: 800; color: #4a3aff; line-height: 1.4; }
+        .welcome-sub { margin-top: 14px; font-size: 15px; color: #888; }
+        .daily-badge {
+            margin-top: 18px; background: #f0f2ff; color: #4a3aff;
+            font-size: 13px; padding: 6px 14px; border-radius: 20px; font-weight: 600;
+        }
+        .word-en { font-size: 44px; font-weight: bold; color: #2c3e50; word-break: break-word; cursor: pointer; }
+        .phonetic { margin-top: 10px; font-size: 18px; color: #7f8c8d; cursor: pointer; }
+        .tap-hint {
+            margin-top: 18px; font-size: 13px; color: #aaa; cursor: pointer;
+            padding: 6px 12px; background: #f5f5f5; border-radius: 20px;
+        }
+        .btn-group { display: flex; gap: 14px; margin-top: 26px; width: 100%; justify-content: center; }
+        .btn {
+            flex: 1; max-width: 160px; padding: 13px 0; border: none; border-radius: 14px;
+            font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 0.15s;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-unknown { background: #ffecec; color: #e74c3c; }
+        .btn-known { background: #e8f8f0; color: #27ae60; }
+        .word-cn { font-size: 26px; font-weight: 700; color: #27ae60; margin-bottom: 14px; }
+        .pos-tag {
+            display: inline-block; background: #eef1ff; color: #4a3aff;
+            font-size: 15px; font-weight: 700; padding: 2px 8px;
+            border-radius: 6px; margin-right: 6px; vertical-align: middle;
+        }
+        .divider { width: 60px; height: 3px; background: #eee; margin: 0 auto 16px; border-radius: 2px; }
+
+        .sentence {
+            font-size: 18px; line-height: 1.8; color: #444; background: #f8f9fa;
+            padding: 18px; border-radius: 14px; border-left: 4px solid #667eea;
+            text-align: left; width: 100%; user-select: text;
+        }
+        .sentence strong { color: #4a3aff; font-weight: 800; text-decoration: underline; }
+        .cn-trans { display: block; margin-top: 10px; font-size: 15.5px; color: #666; line-height: 1.6; }
+
+        .next-btn {
+            margin-top: 22px; padding: 12px 36px; background: #667eea; color: #fff;
+            border: none; border-radius: 30px; font-size: 16px; font-weight: 600;
+            cursor: pointer; box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+        .next-btn:active { transform: scale(0.95); }
+
+        .result-container { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .result-title { font-size: 25px; font-weight: 800; color: #4a3aff; }
+        .accuracy-box {
+            margin: 12px 0 14px; padding: 12px 22px; background: #f0f2ff;
+            border-radius: 16px; font-size: 17px; font-weight: 600;
+        }
+        .accuracy-num { font-size: 28px; font-weight: 900; color: #27ae60; margin-left: 6px; }
+        .praise-box {
+            margin: 2px 0 14px; padding: 10px 16px; background: #fff9e6;
+            border: 1px solid #ffe58f; border-radius: 12px; color: #b87300;
+            font-size: 15px; font-weight: 600; line-height: 1.5; width: 100%;
+        }
+        .wrong-list-title {
+            font-size: 14px; color: #666; align-self: flex-start;
+            margin-bottom: 6px; font-weight: 600;
+        }
+        .wrong-list {
+            width: 100%; max-height: 180px; overflow-y: auto; text-align: left;
+            background: #fafafa; border-radius: 12px; padding: 8px 10px; border: 1px solid #eee;
+        }
+        .wrong-item {
+            padding: 9px 6px; border-bottom: 1px dashed #e5e5e5;
+            font-size: 15px; line-height: 1.6;
+        }
+        .wrong-item:last-child { border-bottom: none; }
+        .wrong-word { font-weight: bold; color: #e74c3c; font-size: 17px; }
+        .wrong-meaning { color: #27ae60; font-weight: 600; margin-left: 8px; }
+        .wrong-sentence { color: #777; font-size: 14px; margin-top: 4px; }
+        .congrats-footer {
+            margin-top: 14px; font-size: 16px; font-weight: 700; color: #4a3aff;
+            text-align: center; width: 100%; padding-top: 10px; border-top: 1px solid #eee;
+        }
+        .reset-btn {
+            margin-top: 10px; padding: 11px 32px; background: #4a3aff; color: white;
+            border: none; border-radius: 30px; font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .fade-in { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header" id="header" style="display: none;">
+        <span id="progress-text">1 / 40</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span>今日40词</span>
+    </div>
+
+    <div class="scene">
+        <div class="card" id="card"></div>
+    </div>
+
+    <script>
+        // ================= 1. 词库（带词性） =================
+        const wordBank = [
+            // Page 1
+            { en:"likely", pos:"adj.", cn:"可能的", sentence:"Given the current economic climate, it is <strong>likely</strong> that the central bank will adjust its monetary policy.", trans:"鉴于当前的经济环境，央行很可能会调整其货币政策。" },
+            { en:"object", pos:"n./v.", cn:"物体；反对", sentence:"The strange <strong>object</strong> hovering in the night sky attracted thousands of curious spectators.", trans:"那个在夜空中盘旋的奇怪物体吸引了成千上万好奇的旁观者。" },
+            { en:"ad", pos:"n.", cn:"广告", sentence:"No sooner had the commercial <strong>ad</strong> been broadcast than the product sold out nationwide.", trans:"商业广告一播出，该产品就在全国售罄。" },
+            { en:"mom", pos:"n.", cn:"妈妈（美式）", sentence:"What impressed me most was the way my <strong>mom</strong> handled the crisis with calmness.", trans:"最让我印象深刻的是我妈妈冷静处理危机的方式。" },
+            { en:"culture", pos:"n.", cn:"文化", sentence:"It is through language that a nation's <strong>culture</strong> is preserved and passed down.", trans:"正是通过语言，一个民族的文化得以保存和传承。" },
+            { en:"wealth", pos:"n.", cn:"财富", sentence:"Not until he lost his health did he realize that <strong>wealth</strong> is not the ultimate goal.", trans:"直到失去健康，他才意识到财富不是最终目标。" },
+            { en:"publish", pos:"v.", cn:"出版", sentence:"The professor decided to <strong>publish</strong> his research findings in an international journal.", trans:"教授决定在国际期刊上发表他的研究成果。" },
+            { en:"sore", pos:"adj.", cn:"疼痛的", sentence:"Having stood for hours at the ceremony, she felt a <strong>sore</strong> sensation in her legs.", trans:"由于在仪式上站了几个小时，她感到双腿有疼痛感。" },
+            { en:"celebrate", pos:"v.", cn:"庆祝", sentence:"As the fireworks lit up the sky, the whole city gathered to <strong>celebrate</strong> the New Year.", trans:"当烟花照亮天空，全城人聚集在一起庆祝新年。" },
+            { en:"award", pos:"n./v.", cn:"奖；授予", sentence:"It was her outstanding contribution to medicine that earned her the prestigious <strong>award</strong>.", trans:"正是她对医学的杰出贡献让她获得了这一殊荣。" },
+            { en:"total", pos:"adj./n.", cn:"总的；总数", sentence:"In <strong>total</strong>, the company's revenue increased by 30 percent compared with last year.", trans:"总的来说，公司的收入比去年增长了30%。" },
+            { en:"beat", pos:"v.", cn:"打；击败", sentence:"The heavy rain <strong>beat</strong> against the windows as if demanding to be let in.", trans:"大雨拍打着窗户，仿佛在要求被放进来。" },
+            { en:"practice", pos:"n./v.", cn:"练习", sentence:"Only through constant <strong>practice</strong> can you master the art of public speaking.", trans:"只有通过不断的练习，你才能掌握公众演讲的艺术。" },
+            { en:"behave", pos:"v.", cn:"表现", sentence:"Children tend to <strong>behave</strong> better when they know what is expected of them.", trans:"当孩子们知道对他们的期望是什么时，他们往往表现得更规矩。" },
+            { en:"coast", pos:"n.", cn:"海岸", sentence:"Driving along the winding <strong>coast</strong>, we were captivated by the breathtaking ocean view.", trans:"沿着蜿蜒的海岸行驶，我们被令人屏息的海洋美景迷住了。" },
+            // Page 2-3
+            { en:"snack", pos:"n.", cn:"小吃", sentence:"Hardly had we sat down when a waiter brought us a complimentary <strong>snack</strong>.", trans:"我们刚坐下，服务员就端来了一份免费的小吃。" },
+            { en:"gym", pos:"n.", cn:"健身房", sentence:"It was in the <strong>gym</strong> that he first discovered his passion for weightlifting.", trans:"正是在健身房里，他第一次发现了自己对举重的热情。" },
+            { en:"collaborate", pos:"v.", cn:"合作", sentence:"To achieve the ambitious goal, the two companies must <strong>collaborate</strong> closely rather than compete.", trans:"为了实现这一雄心勃勃的目标，两家公司必须密切合作而不是竞争。" },
+            { en:"theory", pos:"n.", cn:"理论", sentence:"While the <strong>theory</strong> appears flawless, it fails to hold up in practice.", trans:"虽然这个理论看似无懈可击，但在实践中却站不住脚。" },
+            { en:"rural", pos:"adj.", cn:"乡村的", sentence:"With the rapid development of infrastructure, the gap between <strong>rural</strong> and urban areas is narrowing.", trans:"随着基础设施的快速发展，农村与城市之间的差距正在缩小。" },
+            { en:"goal", pos:"n.", cn:"球门；目标", sentence:"The striker kicked the ball straight past the goalkeeper and into the <strong>goal</strong>.", trans:"前锋一脚把球踢过守门员直入球门。" },
+            { en:"intelligent", pos:"adj.", cn:"聪明的", sentence:"Not only is she <strong>intelligent</strong>, but she is also remarkably hardworking.", trans:"她不仅聪明，而且非常勤奋。" },
+            { en:"recover", pos:"v.", cn:"恢复", sentence:"It took the patient several months to fully <strong>recover</strong> from the major surgery.", trans:"病人花了几个月才从大手术中完全恢复。" },
+            { en:"flat", pos:"n./adj.", cn:"公寓；平的", sentence:"They rented a small <strong>flat</strong> near the subway station so as to save commuting time.", trans:"他们在地铁站附近租了一间小公寓，以节省通勤时间。" },
+            { en:"stamp", pos:"n.", cn:"邮票", sentence:"What started as a simple hobby of collecting every <strong>stamp</strong> turned into a lifelong passion.", trans:"最初只是收集每一枚邮票的简单爱好，后来变成了终生的热情。" },
+            { en:"previous", pos:"adj.", cn:"以前的", sentence:"Having had no <strong>previous</strong> experience in teaching, she felt both excited and anxious.", trans:"由于以前没有教学经验，她既兴奋又紧张。" },
+            { en:"difficult", pos:"adj.", cn:"困难的", sentence:"So <strong>difficult</strong> was the exam that even the top students struggled to finish on time.", trans:"考试如此困难，连顶尖学生都很难按时完成。" },
+            { en:"form", pos:"n./v.", cn:"形式；形成", sentence:"It is often in childhood that one's character and values begin to <strong>form</strong>.", trans:"一个人的性格和价值观往往是在童年时期开始形成的。" },
+            { en:"evaluate", pos:"v.", cn:"评估", sentence:"Before making a final decision, the committee needs to <strong>evaluate</strong> all the potential risks.", trans:"在做出最终决定之前，委员会需要评估所有潜在风险。" },
+            { en:"knowledge", pos:"n.", cn:"知识", sentence:"The more <strong>knowledge</strong> we acquire, the more humble we tend to become.", trans:"我们获得的知识越多，就越倾向于变得谦逊。" },
+            { en:"minimum", pos:"adj./n.", cn:"最小的；最小值", sentence:"The government has set a <strong>minimum</strong> wage to ensure that workers can afford basic living expenses.", trans:"政府设定了最低工资，以确保工人能负担基本生活开支。" },
+            { en:"characteristic", pos:"n./adj.", cn:"特征；典型的", sentence:"Patience is a <strong>characteristic</strong> that distinguishes great leaders from ordinary managers.", trans:"耐心是将伟大领导者与普通管理者区分开来的一个特征。" },
+            { en:"gramme", pos:"n.", cn:"克", sentence:"The recipe calls for exactly one <strong>gramme</strong> of saffron to achieve the authentic flavor.", trans:"食谱要求恰好一克藏红花，以获得正宗的风味。" },
+            { en:"novel", pos:"adj./n.", cn:"新颖的；小说", sentence:"The author's <strong>novel</strong> approach to storytelling captivated readers around the world.", trans:"这位作者新颖的叙事方式吸引了全世界的读者。" },
+            { en:"numerous", pos:"adj.", cn:"众多的", sentence:"Despite <strong>numerous</strong> setbacks, she never gave up on her dream of becoming a scientist.", trans:"尽管遭遇了众多挫折，她从未放弃成为科学家的梦想。" },
+            { en:"lamb", pos:"n.", cn:"羔羊", sentence:"The peaceful scene of a <strong>lamb</strong> grazing in the meadow reminded him of his childhood.", trans:"羔羊在草地上吃草的宁静景象让他想起了童年。" },
+            { en:"quantity", pos:"n.", cn:"数量", sentence:"It is not the <strong>quantity</strong> but the quality of the friends that matters most.", trans:"最重要的不是朋友的数量，而是朋友的质量。" },
+            { en:"saying", pos:"n.", cn:"谚语", sentence:"As an old <strong>saying</strong> goes, actions speak louder than words.", trans:"正如一句古谚语所说：行动胜于言语。" },
+            { en:"extraordinary", pos:"adj.", cn:"非凡的", sentence:"It was an <strong>extraordinary</strong> achievement for a young researcher to have made such a breakthrough.", trans:"对于一位年轻研究人员来说，取得这样的突破是非凡的成就。" },
+            { en:"sow", pos:"v.", cn:"播种", sentence:"As you <strong>sow</strong>, so shall you reap, which is a universal truth.", trans:"种瓜得瓜，种豆得豆，这是一条普遍真理。" },
+            { en:"silly", pos:"adj.", cn:"愚蠢的", sentence:"Looking back, I realized how <strong>silly</strong> it was to argue over such a trivial matter.", trans:"回头一看，我意识到为这么琐碎的事情争吵是多么愚蠢。" },
+            { en:"entertainment", pos:"n.", cn:"娱乐", sentence:"The company invested heavily in <strong>entertainment</strong> facilities to boost employee satisfaction.", trans:"公司斥巨资建设娱乐设施以提高员工满意度。" },
+            { en:"medical", pos:"adj.", cn:"医学的", sentence:"Without access to proper <strong>medical</strong> care, many patients in remote areas suffer unnecessarily.", trans:"由于无法获得适当的医疗护理，偏远地区的许多病人遭受不必要的痛苦。" },
+            { en:"context", pos:"n.", cn:"上下文", sentence:"To fully understand the passage, you must consider the <strong>context</strong> in which it was written.", trans:"要充分理解这篇文章，你必须考虑它写作时的上下文。" },
+            { en:"candidate", pos:"n.", cn:"候选人", sentence:"The <strong>candidate</strong> who delivers the most convincing speech usually wins the election.", trans:"发表最令人信服的演讲的候选人通常会赢得选举。" },
+            { en:"pride", pos:"n.", cn:"自豪", sentence:"He took great <strong>pride</strong> in the fact that all his students had passed the exam.", trans:"他为所有学生都通过了考试而感到非常自豪。" },
+            { en:"leadership", pos:"n.", cn:"领导", sentence:"Under her capable <strong>leadership</strong>, the team overcame one obstacle after another.", trans:"在她干练的领导下，团队克服了一个又一个障碍。" },
+            { en:"fist", pos:"n.", cn:"拳头", sentence:"Clenching his <strong>fist</strong>, he vowed silently to himself that he would never surrender.", trans:"他握紧拳头，默默发誓绝不投降。" },
+            { en:"reference", pos:"n.", cn:"参考", sentence:"The writer listed all the sources he had consulted for <strong>reference</strong> at the end of the book.", trans:"作者在书末列出了他参考过的所有资料。" },
+            { en:"kilogram", pos:"n.", cn:"千克", sentence:"Losing just one <strong>kilogram</strong> of excess weight can significantly improve one's health.", trans:"仅仅减掉一千克多余的体重就能显著改善健康状况。" },
+            { en:"suffer", pos:"v.", cn:"遭受", sentence:"Those who <strong>suffer</strong> from chronic illness often develop remarkable mental resilience.", trans:"那些患有慢性疾病的人往往会形成非凡的心理韧性。" },
+            { en:"seem", pos:"v.", cn:"似乎", sentence:"What may <strong>seem</strong> like a small effort today will yield great results tomorrow.", trans:"今天看似微不足道的努力，明天将结出丰硕的果实。" },
+            { en:"magnificent", pos:"adj.", cn:"壮丽的", sentence:"Standing on the top of the mountain, we were treated to a <strong>magnificent</strong> view of the valley.", trans:"站在山顶，我们饱览了山谷的壮丽景色。" },
+            { en:"opinion", pos:"n.", cn:"意见", sentence:"In my <strong>opinion</strong>, the benefits of reading far outweigh the temporary pleasures of social media.", trans:"在我看来，阅读的好处远远超过社交媒体的短暂乐趣。" },
+            { en:"contribution", pos:"n.", cn:"贡献", sentence:"It is widely acknowledged that everyone can make a meaningful <strong>contribution</strong> to society.", trans:"众所周知，每个人都可以为社会做出有意义的贡献。" },
+            { en:"slim", pos:"adj.", cn:"苗条的", sentence:"Maintaining a <strong>slim</strong> figure requires both balanced diet and regular exercise.", trans:"保持苗条的身材需要均衡的饮食和规律的运动。" },
+            { en:"truck", pos:"n.", cn:"卡车", sentence:"A heavy <strong>truck</strong> was blocking the narrow road, causing a massive traffic jam.", trans:"一辆重型卡车堵住了狭窄的道路，造成了严重的交通堵塞。" },
+            { en:"hybrid", pos:"n./adj.", cn:"混合；混合的", sentence:"A <strong>hybrid</strong> of traditional and modern teaching methods works best for young children.", trans:"传统与现代教学方法的混合最适合年幼的孩子。" },
+            { en:"aside", pos:"adv.", cn:"在旁边", sentence:"She set <strong>aside</strong> her personal feelings and made the decision solely based on facts.", trans:"她把个人感情放在一边，完全基于事实做出了决定。" },
+            { en:"roll", pos:"v./n.", cn:"滚动；卷", sentence:"The ball began to <strong>roll</strong> down the hill, picking up speed with each turn.", trans:"球开始滚下山坡，每一圈都加速。" },
+            { en:"percentage", pos:"n.", cn:"百分比", sentence:"The <strong>percentage</strong> of students pursuing higher education has risen steadily over the past decade.", trans:"过去十年中，追求高等教育的学生百分比稳步上升。" },
+            { en:"due to", pos:"phr.", cn:"由于", sentence:"The flight was delayed <strong>due to</strong> the thick fog covering the airport.", trans:"由于浓雾笼罩机场，航班延误了。" },
+            { en:"approach", pos:"v./n.", cn:"接近；方法", sentence:"As we <strong>approach</strong> the end of the semester, the pressure of exams begins to mount.", trans:"随着我们接近学期末，考试压力开始增加。" },
+            { en:"lay", pos:"v.", cn:"产卵；放置", sentence:"The sea turtle returns to the very beach where it was born to <strong>lay</strong> its eggs.", trans:"海龟回到它出生的海滩产卵。" },
+            { en:"network", pos:"n.", cn:"网络", sentence:"The rapid expansion of the 5G <strong>network</strong> has revolutionized the way we communicate.", trans:"5G网络的快速扩张彻底改变了我们的沟通方式。" },
+            // Page 4
+            { en:"nod", pos:"v./n.", cn:"点头", sentence:"She gave a slight <strong>nod</strong> to show that she understood the instructions.", trans:"她微微点头表示理解了指示。" },
+            { en:"standard", pos:"n./adj.", cn:"标准；标准的", sentence:"The <strong>standard</strong> of living in this city has improved significantly over the past decade.", trans:"这个城市的生活标准在过去十年显著提高。" },
+            { en:"wheel", pos:"n.", cn:"轮子", sentence:"The invention of the <strong>wheel</strong> was a turning point in human history.", trans:"轮子的发明是人类历史的转折点。" },
+            { en:"jeans", pos:"n.", cn:"牛仔裤", sentence:"Wearing blue <strong>jeans</strong> has become a symbol of casual and youthful style.", trans:"穿蓝色牛仔裤已成为休闲和年轻风格的象征。" },
+            { en:"project", pos:"n./v.", cn:"项目；投射", sentence:"Our team is working on a <strong>project</strong> to improve the local environment.", trans:"我们团队正在做一个改善当地环境的项目。" },
+            { en:"virus", pos:"n.", cn:"病毒", sentence:"Scientists are racing to develop a vaccine against the new <strong>virus</strong>.", trans:"科学家们正争分夺秒地研发针对这种新病毒的疫苗。" },
+            { en:"actually", pos:"adv.", cn:"实际上", sentence:"He looks calm, but <strong>actually</strong> he is very nervous about the speech.", trans:"他看起来很平静，但实际上他对演讲非常紧张。" },
+            { en:"recognize", pos:"v.", cn:"认出(美式)", sentence:"I didn't <strong>recognize</strong> him at first because he had changed so much.", trans:"我一开始没认出他，因为他变化太大了。" },
+            { en:"fool", pos:"n./v.", cn:"傻瓜；愚弄", sentence:"It is not wise to make a <strong>fool</strong> of yourself in front of everyone.", trans:"在大家面前出丑是不明智的。" },
+            { en:"respect", pos:"v./n.", cn:"尊敬；尊重", sentence:"We should <strong>respect</strong> the opinions of others even when we disagree.", trans:"即使不同意，我们也应该尊重他人的意见。" },
+            { en:"create", pos:"v.", cn:"创造", sentence:"Artists use their imagination to <strong>create</strong> works that touch people's hearts.", trans:"艺术家用想象力创造打动人心的作品。" },
+            { en:"necessary", pos:"adj.", cn:"必要的", sentence:"It is <strong>necessary</strong> to check your work carefully before submitting it.", trans:"提交前仔细检查作业是必要的。" },
+            { en:"cheat", pos:"v./n.", cn:"欺骗；作弊者", sentence:"It is wrong to <strong>cheat</strong> in exams because it harms both yourself and others.", trans:"考试作弊是不对的，因为这会伤害你自己和他人。" },
+            { en:"trade", pos:"n./v.", cn:"贸易；交易", sentence:"International <strong>trade</strong> plays a vital role in the development of the global economy.", trans:"国际贸易在全球经济发展中起着至关重要的作用。" },
+            { en:"conversation", pos:"n.", cn:"交谈", sentence:"Having a pleasant <strong>conversation</strong> can help you make new friends.", trans:"愉快的交谈可以帮助你结交新朋友。" },
+            { en:"charity", pos:"n.", cn:"慈善", sentence:"She donated a large sum of money to <strong>charity</strong> to help poor children.", trans:"她向慈善机构捐了一大笔钱来帮助贫困儿童。" },
+            { en:"training", pos:"n.", cn:"训练", sentence:"The athletes undergo rigorous <strong>training</strong> every day to prepare for the competition.", trans:"运动员每天接受严格的训练，为比赛做准备。" },
+            { en:"physical education", pos:"n.", cn:"体育", sentence:"<strong>Physical education</strong> is important for students' health and development.", trans:"体育对学生健康和发展很重要。" },
+            { en:"rock", pos:"n./v.", cn:"岩石；摇滚", sentence:"The old castle was built on a huge <strong>rock</strong> overlooking the sea.", trans:"古老的城堡建在俯瞰大海的巨大岩石上。" },
+            { en:"scientist", pos:"n.", cn:"科学家", sentence:"The <strong>scientist</strong> spent years studying the behavior of wild animals.", trans:"这位科学家花了数年时间研究野生动物的行为。" },
+            { en:"reach", pos:"v./n.", cn:"到达；范围", sentence:"We finally <strong>reach</strong> the top of the mountain after a long climb.", trans:"经过漫长的攀登，我们终于到达了山顶。" },
+            { en:"sudden", pos:"adj.", cn:"突然的", sentence:"The <strong>sudden</strong> noise outside the window startled everyone in the room.", trans:"窗外突然的噪音惊吓了房间里的每个人。" },
+            { en:"medal", pos:"n.", cn:"奖章", sentence:"She won a gold <strong>medal</strong> for her outstanding performance in the race.", trans:"她因在比赛中的出色表现赢得了一枚金牌。" },
+            { en:"general", pos:"adj./n.", cn:"一般的；将军", sentence:"In <strong>general</strong>, people prefer to work in a comfortable environment.", trans:"一般来说，人们更喜欢在舒适的环境中工作。" },
+            { en:"emergency", pos:"n.", cn:"紧急情况", sentence:"In case of <strong>emergency</strong>, call 110 immediately and stay calm.", trans:"遇到紧急情况，请立即拨打110并保持冷静。" },
+            { en:"website", pos:"n.", cn:"网站", sentence:"You can find more information about the event on our official <strong>website</strong>.", trans:"您可以在我们的官方网站上找到更多关于活动的信息。" },
+            { en:"probably", pos:"adv.", cn:"很可能", sentence:"He will <strong>probably</strong> arrive late because of the heavy traffic.", trans:"由于交通拥堵，他很可能会迟到。" },
+            { en:"ton", pos:"n.", cn:"吨", sentence:"The factory produces hundreds of <strong>ton</strong>s of steel every month.", trans:"这家工厂每月生产数百吨钢材。" },
+            { en:"block", pos:"n./v.", cn:"块；阻塞", sentence:"A huge <strong>block</strong> of ice fell from the roof and shattered on the ground.", trans:"一大块冰从屋顶掉下来，在地上摔得粉碎。" },
+            { en:"strange", pos:"adj.", cn:"奇怪的", sentence:"There was a <strong>strange</strong> smell coming from the kitchen.", trans:"厨房里传来一股奇怪的味道。" },
+            { en:"opera", pos:"n.", cn:"歌剧", sentence:"She has been a fan of Italian <strong>opera</strong> since she was a child.", trans:"她从小就是意大利歌剧的爱好者。" },
+            { en:"ring", pos:"n./v.", cn:"环；响铃", sentence:"The children sat in a <strong>ring</strong> around the teacher to listen to the story.", trans:"孩子们围着老师坐成一圈听故事。" },
+            { en:"scarf", pos:"n.", cn:"围巾", sentence:"She wrapped a warm <strong>scarf</strong> around her neck before going out in the snow.", trans:"出门去雪地前，她把温暖的围巾围在脖子上。" },
+            { en:"ruler", pos:"n.", cn:"统治者；尺子", sentence:"The ancient <strong>ruler</strong> was known for his wisdom and fairness.", trans:"这位古代统治者以其智慧和公正而闻名。" },
+            { en:"waste", pos:"v./n.", cn:"浪费；废物", sentence:"Don't <strong>waste</strong> time on things that don't matter.", trans:"不要把时间浪费在无关紧要的事情上。" },
+            { en:"fill", pos:"v.", cn:"装满", sentence:"Please <strong>fill</strong> the glass with water and bring it to the guest.", trans:"请把杯子装满水，拿给客人。" },
+            { en:"poet", pos:"n.", cn:"诗人", sentence:"The <strong>poet</strong> expressed his love for nature through beautiful verses.", trans:"这位诗人通过优美的诗句表达了对大自然的热爱。" },
+            { en:"PE", pos:"n.", cn:"体育", sentence:"<strong>PE</strong> class is my favorite because I can play basketball with friends.", trans:"体育课是我最喜欢的，因为我可以和朋友打篮球。" },
+            { en:"warn", pos:"v.", cn:"警告", sentence:"The teacher <strong>warn</strong>ed us not to be late for the exam.", trans:"老师警告我们考试不要迟到。" },
+            { en:"menu", pos:"n.", cn:"菜单", sentence:"The waiter handed us the <strong>menu</strong> and recommended today's special.", trans:"服务员递给我们菜单并推荐了今日特餐。" },
+            { en:"wise", pos:"adj.", cn:"明智的", sentence:"It is a <strong>wise</strong> decision to save money for the future.", trans:"为未来存钱是一个明智的决定。" },
+            { en:"cooperate", pos:"v.", cn:"合作", sentence:"The two teams must <strong>cooperate</strong> closely to finish the task on time.", trans:"两个团队必须密切合作才能按时完成任务。" },
+            { en:"relationship", pos:"n.", cn:"关系", sentence:"A good <strong>relationship</strong> between teachers and students improves learning.", trans:"良好的师生关系有助于学习。" },
+            { en:"manage", pos:"v.", cn:"管理", sentence:"She knows how to <strong>manage</strong> her time effectively between study and rest.", trans:"她懂得如何在学习和休息之间有效管理时间。" },
+            { en:"sweep", pos:"v.", cn:"扫", sentence:"He used a broom to <strong>sweep</strong> the fallen leaves from the path.", trans:"他用扫帚把落叶从路上扫走。" },
+            // Page 6-7
+            { en:"fan", pos:"n.", cn:"狂热爱好者；风扇", sentence:"Being a devoted <strong>fan</strong> of classical music, he attends concerts whenever possible.", trans:"作为古典音乐的狂热爱好者，他尽可能去听音乐会。" },
+            { en:"actress", pos:"n.", cn:"女演员", sentence:"The <strong>actress</strong> delivered such a powerful performance that the entire audience was moved to tears.", trans:"这位女演员的表演如此有力，全场观众都被感动得流泪。" },
+            { en:"dead", pos:"adj.", cn:"死的", sentence:"It is unwise to judge a <strong>dead</strong> language solely by its complexity.", trans:"仅凭复杂性来评判一门已消亡的语言是不明智的。" },
+            { en:"litter", pos:"n./v.", cn:"垃圾；乱扔", sentence:"Visitors are repeatedly reminded not to leave <strong>litter</strong> behind in the scenic spot.", trans:"游客被反复提醒不要在景区留下垃圾。" },
+            { en:"gentlemen", pos:"n.", cn:"绅士（复数）", sentence:"Ladies and <strong>gentlemen</strong>, please take your seats as the performance is about to begin.", trans:"女士们先生们，请就座，演出即将开始。" },
+            { en:"thunder", pos:"n.", cn:"雷", sentence:"The crash of <strong>thunder</strong> echoed through the valley, scaring the birds from the trees.", trans:"雷鸣声在山谷中回荡，惊飞了树上的鸟儿。" },
+            { en:"value", pos:"n./v.", cn:"价值；重视", sentence:"The true <strong>value</strong> of a book lies not in its price but in the wisdom it imparts.", trans:"一本书的真正价值不在于其价格，而在于它所传授的智慧。" },
+            { en:"discover", pos:"v.", cn:"发现", sentence:"It was while studying abroad that she came to <strong>discover</strong> her true calling.", trans:"正是在国外留学期间，她发现了自己真正的使命。" },
+            { en:"narrow", pos:"adj./v.", cn:"狭窄的；变窄", sentence:"The path through the forest was so <strong>narrow</strong> that only one person could pass at a time.", trans:"穿过森林的小路如此狭窄，一次只能通过一个人。" },
+            { en:"unit", pos:"n.", cn:"单位", sentence:"The family is the basic <strong>unit</strong> of society and plays a vital role in child development.", trans:"家庭是社会的基本单位，在儿童发展中起着至关重要的作用。" },
+            { en:"realise", pos:"v.", cn:"意识到（英式）", sentence:"Not until much later did he <strong>realise</strong> the consequences of his hasty decision.", trans:"直到很久以后，他才意识到自己匆忙决定的后果。" },
+            { en:"advertisement", pos:"n.", cn:"广告", sentence:"An effective <strong>advertisement</strong> should appeal to consumers' emotions rather than merely list product features.", trans:"有效的广告应该打动消费者的情感，而不仅仅是列出产品特性。" },
+            { en:"fog", pos:"n.", cn:"雾", sentence:"The dense <strong>fog</strong> reduced visibility to less than ten meters, forcing the highway to close.", trans:"浓雾将能见度降低到十米以下，迫使高速公路关闭。" },
+            { en:"curious", pos:"adj.", cn:"好奇的", sentence:"Children are naturally <strong>curious</strong> about the world around them, asking endless questions.", trans:"孩子们天生对周围的世界充满好奇，会问无数问题。" },
+            { en:"humour", pos:"n.", cn:"幽默（英式）", sentence:"A good sense of <strong>humour</strong> can help ease tension in difficult situations.", trans:"良好的幽默感有助于在困难情况下缓解紧张。" },
+            { en:"trouble", pos:"n./v.", cn:"麻烦；使烦恼", sentence:"He went to great <strong>trouble</strong> to prepare a surprise party for his parents' anniversary.", trans:"他费了很大麻烦为父母的结婚纪念日准备惊喜派对。" },
+            { en:"princess", pos:"n.", cn:"公主", sentence:"In the fairy tale, the <strong>princess</strong> showed more courage than any knight in the kingdom.", trans:"在童话中，公主表现出的勇气超过了王国里任何一位骑士。" },
+            { en:"found", pos:"v.", cn:"建立", sentence:"The university was <strong>found</strong>ed over a century ago by a group of visionary scholars.", trans:"这所大学是一个多世纪前由一群有远见的学者建立的。" },
+            { en:"tool", pos:"n.", cn:"工具", sentence:"Language is not merely a communication <strong>tool</strong> but also a carrier of culture.", trans:"语言不仅是交流工具，也是文化的载体。" },
+            { en:"relative", pos:"n./adj.", cn:"亲戚；相对的", sentence:"During the Spring Festival, families gather to visit <strong>relative</strong>s and exchange blessings.", trans:"春节期间，家人聚在一起走亲戚、互致祝福。" },
+            { en:"although", pos:"conj.", cn:"尽管", sentence:"<strong>Although</strong> the task was challenging, the team managed to complete it ahead of schedule.", trans:"尽管任务艰巨，团队还是提前完成了。" },
+            { en:"height", pos:"n.", cn:"高度", sentence:"At the <strong>height</strong> of his career, he surprised everyone by deciding to retire.", trans:"在事业巅峰时期，他决定退休，令所有人惊讶。" },
+            { en:"corner", pos:"n.", cn:"角落", sentence:"There is a cozy reading <strong>corner</strong> in the library where students can relax.", trans:"图书馆里有一个舒适的阅读角落，学生可以在那里放松。" },
+            { en:"tape", pos:"n.", cn:"胶带", sentence:"She used a piece of <strong>tape</strong> to fix the torn page of her favorite book.", trans:"她用一条胶带修补了她最喜欢的书上撕破的一页。" },
+            { en:"shall", pos:"modal v.", cn:"将要", sentence:"<strong>Shall</strong> we meet at the library at three o'clock to discuss the project?", trans:"我们三点在图书馆见面讨论项目好吗？" },
+            { en:"plan", pos:"n./v.", cn:"计划", sentence:"A well-made <strong>plan</strong> is half the battle, but flexibility is equally important.", trans:"周密的计划是成功的一半，但灵活性同样重要。" },
+            { en:"freeze", pos:"v.", cn:"冻结", sentence:"The sudden drop in temperature caused the lake to <strong>freeze</strong> overnight.", trans:"气温骤降导致湖面一夜之间结冰。" },
+            { en:"cash", pos:"n.", cn:"现金", sentence:"Nowadays, more and more people prefer mobile payment to carrying <strong>cash</strong>.", trans:"如今，越来越多的人喜欢移动支付而不是携带现金。" },
+            { en:"ground", pos:"n.", cn:"地面", sentence:"The leaves fell gently to the <strong>ground</strong>, painting the path golden.", trans:"树叶轻轻飘落地面，把小径染成金色。" },
+            { en:"explore", pos:"v.", cn:"探索", sentence:"Scientists continue to <strong>explore</strong> the deep sea, hoping to uncover its mysteries.", trans:"科学家们继续探索深海，希望揭开它的奥秘。" },
+            { en:"protect", pos:"v.", cn:"保护", sentence:"It is our shared responsibility to <strong>protect</strong> endangered species from extinction.", trans:"保护濒危物种免于灭绝是我们共同的责任。" },
+            { en:"cartoon", pos:"n.", cn:"动画片", sentence:"Many adults still enjoy watching a classic <strong>cartoon</strong> for its simple humor.", trans:"许多成年人仍然喜欢看经典动画片，因为它简单的幽默。" },
+            { en:"convenient", pos:"adj.", cn:"方便的", sentence:"Living near a subway station is extremely <strong>convenient</strong> for daily commuting.", trans:"住在地铁站附近对日常通勤极其方便。" },
+            { en:"patient", pos:"adj./n.", cn:"有耐心的；病人", sentence:"A good teacher must be <strong>patient</strong> enough to explain the same concept many times.", trans:"好老师必须有足够的耐心，多次解释同一个概念。" },
+            { en:"post", pos:"v./n.", cn:"邮递；职位", sentence:"Please remember to <strong>post</strong> the letter before Friday, or it will miss the deadline.", trans:"请记得在周五前寄出这封信，否则会错过截止日期。" },
+            { en:"wives", pos:"n.", cn:"妻子(复数)", sentence:"The soldiers' <strong>wives</strong> gathered at the station, waiting anxiously for their return.", trans:"士兵们的妻子聚集在车站，焦急地等待他们归来。" },
+            { en:"breath", pos:"n.", cn:"呼吸", sentence:"After running up five floors, he was completely out of <strong>breath</strong>.", trans:"跑上五层楼后，他完全喘不过气来。" },
+            { en:"however", pos:"adv./conj.", cn:"然而", sentence:"The plan sounded perfect; <strong>however</strong>, it proved impractical in reality.", trans:"这个计划听起来很完美；然而，在现实中却证明不切实际。" },
+            { en:"pioneer", pos:"n.", cn:"先驱", sentence:"She is regarded as a <strong>pioneer</strong> in the field of artificial intelligence.", trans:"她被认为是人工智能领域的先驱。" },
+            { en:"challenge", pos:"n./v.", cn:"挑战", sentence:"Every <strong>challenge</strong> we overcome makes us stronger and wiser.", trans:"我们克服的每一个挑战都使我们更强大、更明智。" },
+            { en:"personal", pos:"adj.", cn:"个人的", sentence:"Protecting <strong>personal</strong> information has become a major concern in the digital age.", trans:"保护个人信息已成为数字时代的一大关切。" },
+            { en:"pick", pos:"v.", cn:"挑选", sentence:"It took her a long time to <strong>pick</strong> the perfect dress for the interview.", trans:"她花了很长时间才为面试挑选出完美的裙子。" },
+            { en:"flood", pos:"n./v.", cn:"洪水；淹没", sentence:"The heavy rainfall caused a severe <strong>flood</strong>, destroying hundreds of homes.", trans:"暴雨导致严重洪水，摧毁了数百座房屋。" },
+            { en:"wood", pos:"n.", cn:"木头", sentence:"The carpenter carved a beautiful bird out of a piece of <strong>wood</strong>.", trans:"木匠用一块木头雕刻了一只美丽的鸟。" },
+            { en:"jacket", pos:"n.", cn:"夹克衫", sentence:"He put on a thick <strong>jacket</strong> before stepping out into the chilly wind.", trans:"他穿上厚夹克衫，然后走进寒风。" },
+            // Page 8-9
+            { en:"crowded", pos:"adj.", cn:"拥挤的", sentence:"The subway was so <strong>crowded</strong> that she could hardly find a place to stand.", trans:"地铁太拥挤了，她几乎找不到地方站。" },
+            { en:"wolves", pos:"n.", cn:"狼(复数)", sentence:"In the remote mountains, <strong>wolves</strong> are often seen roaming in packs at night.", trans:"在偏远山区，人们常在夜间看到狼群出没。" },
+            { en:"technology", pos:"n.", cn:"技术", sentence:"Modern <strong>technology</strong> has transformed the way people live and work.", trans:"现代技术改变了人们的生活和工作方式。" },
+            { en:"purpose", pos:"n.", cn:"目的", sentence:"The main <strong>purpose</strong> of the meeting is to reach a consensus on the new policy.", trans:"会议的主要目的是就新政策达成共识。" },
+            { en:"silver", pos:"n./adj.", cn:"银；银色的", sentence:"The ancient necklace, made of pure <strong>silver</strong>, still shines brightly today.", trans:"这条纯银制成的古老项链今天依然闪亮。" },
+            { en:"action", pos:"n.", cn:"行动", sentence:"Words without <strong>action</strong> are like trees without roots, easily blown away.", trans:"没有行动的话语就像没有根的树，容易被吹走。" },
+            { en:"pollute", pos:"v.", cn:"污染", sentence:"Factory waste continues to <strong>pollute</strong> the river, threatening local wildlife.", trans:"工厂废物继续污染河流，威胁当地野生动物。" },
+            { en:"coach", pos:"n./v.", cn:"教练；指导", sentence:"The basketball <strong>coach</strong> encouraged his players to stay calm under pressure.", trans:"篮球教练鼓励球员在压力下保持冷静。" },
+            { en:"tower", pos:"n.", cn:"塔", sentence:"The ancient <strong>tower</strong> stands on the hill as a silent witness to history.", trans:"古塔矗立在山丘上，是历史的沉默见证者。" },
+            { en:"event", pos:"n.", cn:"事件", sentence:"The charity concert turned out to be a grand <strong>event</strong> that raised millions.", trans:"慈善音乐会结果成为一场盛大的活动，筹集了数百万。" },
+            { en:"chat", pos:"v./n.", cn:"聊天", sentence:"Having a cup of tea and a friendly <strong>chat</strong> can relieve stress.", trans:"喝杯茶、友好地聊天可以缓解压力。" },
+            { en:"cause", pos:"n./v.", cn:"原因；导致", sentence:"Scientists are investigating the <strong>cause</strong> of the sudden climate change.", trans:"科学家正在调查气候突变的原因。" },
+            { en:"download", pos:"v./n.", cn:"下载", sentence:"You can <strong>download</strong> the app for free from the official website.", trans:"你可以从官网免费下载这个应用程序。" },
+            { en:"adult", pos:"n./adj.", cn:"成年人；成年的", sentence:"Each <strong>adult</strong> should take responsibility for their own actions.", trans:"每个成年人都应该为自己的行为负责。" },
+            { en:"crazy", pos:"adj.", cn:"疯狂的", sentence:"It sounds <strong>crazy</strong>, but sometimes the boldest ideas lead to the greatest inventions.", trans:"听起来很疯狂，但有时最大胆的想法会带来最伟大的发明。" },
+            { en:"effort", pos:"n.", cn:"努力", sentence:"Success is not a matter of luck but the result of continuous <strong>effort</strong>.", trans:"成功不是运气问题，而是持续努力的结果。" },
+            { en:"character", pos:"n.", cn:"性格；角色", sentence:"Adversity often reveals a person's true <strong>character</strong>.", trans:"逆境往往揭示一个人的真实性格。" },
+            { en:"war", pos:"n.", cn:"战争", sentence:"People all over the world long for peace and fear the horror of <strong>war</strong>.", trans:"全世界人民都渴望和平，害怕战争的恐怖。" },
+            { en:"blood", pos:"n.", cn:"血", sentence:"The doctor checked his <strong>blood</strong> pressure and advised him to exercise more.", trans:"医生检查了他的血压，建议他多锻炼。" },
+            { en:"afford", pos:"v.", cn:"买得起", sentence:"Many young people cannot <strong>afford</strong> to buy a house in the city center.", trans:"许多年轻人买不起市中心的房子。" },
+            { en:"officer", pos:"n.", cn:"军官；官员", sentence:"The young <strong>officer</strong> was praised for his bravery in the battle.", trans:"这位年轻军官因战斗中的勇敢而受到表彰。" },
+            { en:"promise", pos:"n./v.", cn:"承诺", sentence:"A man who keeps his <strong>promise</strong> is worthy of trust.", trans:"信守承诺的人值得信任。" },
+            { en:"courage", pos:"n.", cn:"勇气", sentence:"It takes great <strong>courage</strong> to admit your mistakes in front of everyone.", trans:"在所有人面前承认错误需要很大的勇气。" },
+            { en:"survey", pos:"n./v.", cn:"调查", sentence:"A recent <strong>survey</strong> shows that most people prefer working from home.", trans:"最近的一项调查显示，大多数人喜欢在家工作。" },
+            { en:"product", pos:"n.", cn:"产品", sentence:"The quality of the <strong>product</strong> is the most important factor in winning customers.", trans:"产品质量是赢得客户的最重要因素。" },
+            { en:"friendship", pos:"n.", cn:"友谊", sentence:"True <strong>friendship</strong> is not measured by how long you've known each other, but by how much you trust each other.", trans:"真正的友谊不是用认识多久来衡量，而是用彼此信任多少来衡量。" },
+            { en:"apartment", pos:"n.", cn:"公寓", sentence:"Their new <strong>apartment</strong> has a large balcony overlooking the park.", trans:"他们的新公寓有一个俯瞰公园的大阳台。" },
+            { en:"attend", pos:"v.", cn:"参加", sentence:"All students are required to <strong>attend</strong> the opening ceremony on Monday morning.", trans:"所有学生都必须在周一早上参加开学典礼。" },
+            { en:"wing", pos:"n.", cn:"翅膀", sentence:"The bird spread its <strong>wing</strong>s and flew high into the blue sky.", trans:"鸟儿展开翅膀，高高飞向蓝天。" },
+            { en:"baseball", pos:"n.", cn:"棒球", sentence:"<strong>Baseball</strong> is considered the national pastime in the United States.", trans:"棒球被认为是美国的国球。" },
+            { en:"especially", pos:"adv.", cn:"尤其", sentence:"Reading is beneficial for everyone, <strong>especially</strong> for young children.", trans:"阅读对每个人都有益，尤其是对年幼的孩子。" },
+            { en:"dentist", pos:"n.", cn:"牙医", sentence:"It is recommended to see a <strong>dentist</strong> at least twice a year.", trans:"建议至少每年看两次牙医。" },
+            { en:"flu", pos:"n.", cn:"流感", sentence:"During the winter, many people catch the <strong>flu</strong> and need to rest at home.", trans:"冬季，很多人得流感，需要在家休息。" },
+            { en:"firework", pos:"n.", cn:"烟花", sentence:"The <strong>firework</strong> display on New Year's Eve lit up the entire city.", trans:"除夕夜的烟花表演照亮了整座城市。" },
+            { en:"force", pos:"n./v.", cn:"力；强迫", sentence:"The police had to use <strong>force</strong> to stop the violent protest.", trans:"警察不得不使用武力制止暴力抗议。" },
+            { en:"university", pos:"n.", cn:"大学", sentence:"She was admitted to a prestigious <strong>university</strong> after years of hard work.", trans:"经过多年努力，她被一所名牌大学录取。" },
+            { en:"prefer", pos:"v.", cn:"更喜欢", sentence:"I <strong>prefer</strong> tea to coffee because it helps me relax.", trans:"我更喜欢茶而不是咖啡，因为它帮助我放松。" },
+            { en:"partner", pos:"n.", cn:"伙伴", sentence:"A good business <strong>partner</strong> can help you navigate tough times.", trans:"好的商业伙伴可以帮你度过艰难时期。" },
+            { en:"geography", pos:"n.", cn:"地理", sentence:"Studying <strong>geography</strong> helps us better understand the world we live in.", trans:"学习地理帮助我们更好地理解我们所生活的世界。" },
+            { en:"operate", pos:"v.", cn:"操作", sentence:"Only trained staff are allowed to <strong>operate</strong> this complicated machine.", trans:"只有经过培训的员工才允许操作这台复杂的机器。" },
+            { en:"mutton", pos:"n.", cn:"羊肉", sentence:"In winter, hot <strong>mutton</strong> soup is a popular dish in northern China.", trans:"冬季，热羊肉汤是中国北方的一道受欢迎的菜肴。" },
+            { en:"diary", pos:"n.", cn:"日记", sentence:"Keeping a <strong>diary</strong> every day can improve your writing skills.", trans:"每天写日记可以提高你的写作能力。" },
+            { en:"period", pos:"n.", cn:"时期", sentence:"The Tang Dynasty is regarded as a golden <strong>period</strong> in Chinese history.", trans:"唐朝被认为是中国历史上的黄金时期。" },
+            { en:"honor", pos:"n./v.", cn:"荣誉（美式）；尊敬", sentence:"It is a great <strong>honor</strong> to be invited to speak at the ceremony.", trans:"受邀在典礼上发言是极大的荣誉。" },
+            { en:"pound", pos:"n./v.", cn:"英镑；猛击", sentence:"The British <strong>pound</strong> rose against the dollar after the announcement.", trans:"公告发布后，英镑兑美元上涨。" },
+            // Page 10-11
+            { en:"popular", pos:"adj.", cn:"受欢迎的", sentence:"This song became extremely <strong>popular</strong> among young people overnight.", trans:"这首歌一夜之间在年轻人中变得极受欢迎。" },
+            { en:"capital", pos:"n.", cn:"首都；资本", sentence:"Beijing, the <strong>capital</strong> of China, is a city rich in history and culture.", trans:"北京是中国的首都，是一座历史悠久、文化丰富的城市。" },
+            { en:"glove", pos:"n.", cn:"手套", sentence:"She wore a pair of warm <strong>glove</strong>s to protect her hands from the cold.", trans:"她戴着一副温暖的手套，保护双手免受寒冷。" },
+            { en:"pilot", pos:"n.", cn:"飞行员", sentence:"The <strong>pilot</strong> landed the plane safely despite the storm.", trans:"尽管有暴风雨，飞行员还是安全降落了飞机。" },
+            { en:"plant", pos:"n./v.", cn:"植物；种植", sentence:"They decided to <strong>plant</strong> trees along the riverbank to prevent soil erosion.", trans:"他们决定在河岸种树以防止水土流失。" },
+            { en:"illness", pos:"n.", cn:"疾病", sentence:"His serious <strong>illness</strong> prevented him from attending the graduation ceremony.", trans:"他的重病使他无法参加毕业典礼。" },
+            { en:"novel", pos:"adj./n.", cn:"新颖的；小说", sentence:"The <strong>novel</strong> idea of using recycled materials won the design competition.", trans:"使用回收材料的新颖想法赢得了设计比赛。" },
+            { en:"regret", pos:"v./n.", cn:"后悔", sentence:"She will <strong>regret</strong> missing the chance to study abroad.", trans:"她会后悔错过了出国留学的机会。" },
+            { en:"pill", pos:"n.", cn:"药丸", sentence:"The doctor told him to take one <strong>pill</strong> after each meal.", trans:"医生告诉他要每餐后服用一粒药丸。" },
+            { en:"pale", pos:"adj.", cn:"苍白的", sentence:"She looked <strong>pale</strong> and tired after staying up all night.", trans:"熬夜一整夜后，她看起来苍白而疲惫。" },
+            { en:"college", pos:"n.", cn:"学院", sentence:"He plans to go to <strong>college</strong> to study computer science.", trans:"他计划上大学学习计算机科学。" },
+            { en:"role", pos:"n.", cn:"角色", sentence:"Parents play a crucial <strong>role</strong> in shaping their children's future.", trans:"父母在塑造孩子未来方面起着至关重要的作用。" },
+            { en:"donate", pos:"v.", cn:"捐赠", sentence:"Many people <strong>donate</strong> money and clothes to help the flood victims.", trans:"许多人捐钱捐衣帮助洪水灾民。" },
+            { en:"lazy", pos:"adj.", cn:"懒惰的", sentence:"A <strong>lazy</strong> student will never achieve success without hard work.", trans:"懒惰的学生如果不努力永远无法成功。" },
+            { en:"hen", pos:"n.", cn:"母鸡", sentence:"The <strong>hen</strong> laid three eggs in the nest this morning.", trans:"母鸡今天早上在窝里下了三个蛋。" },
+            { en:"am", pos:"v.", cn:"是(第一人称)", sentence:"I <strong>am</strong> deeply grateful for all the support you have given me.", trans:"我非常感谢你给予我的一切支持。" },
+            { en:"member", pos:"n.", cn:"成员", sentence:"Every <strong>member</strong> of the team contributed to the final victory.", trans:"团队的每个成员都为最终胜利做出了贡献。" },
+            { en:"pour", pos:"v.", cn:"倒出", sentence:"She <strong>pour</strong>ed the hot tea into the cup carefully so as not to spill it.", trans:"她小心地把热茶倒入杯中，以免洒出来。" },
+            { en:"set", pos:"v./n.", cn:"放置；一套", sentence:"He <strong>set</strong> the vase on the table and admired it for a while.", trans:"他把花瓶放在桌上，欣赏了一会儿。" },
+            { en:"earth", pos:"n.", cn:"泥土；地球", sentence:"The farmer dug the <strong>earth</strong> to plant the seeds.", trans:"农民挖土播种。" },
+            { en:"praise", pos:"v./n.", cn:"赞扬", sentence:"The teacher always <strong>praise</strong>s students who make progress.", trans:"老师总是表扬取得进步的学生。" },
+            { en:"fire", pos:"n./v.", cn:"火；解雇", sentence:"The campers made a <strong>fire</strong> to keep warm and cook dinner.", trans:"露营者生火取暖并做晚饭。" },
+            { en:"background", pos:"n.", cn:"背景", sentence:"Her rich cultural <strong>background</strong> gives her a unique perspective.", trans:"她丰富的文化背景给了她独特的视角。" },
+            { en:"special", pos:"adj.", cn:"特殊的", sentence:"This is a <strong>special</strong> day that we will remember forever.", trans:"这是我们将永远铭记的特殊日子。" },
+            { en:"off", pos:"adv./prep.", cn:"离开；关掉", sentence:"The bird flew <strong>off</strong> the branch as soon as it heard the noise.", trans:"鸟儿一听到声音就飞离了树枝。" },
+            { en:"tiny", pos:"adj.", cn:"极小的", sentence:"A <strong>tiny</strong> mistake can sometimes lead to serious consequences.", trans:"一个极小的错误有时会导致严重的后果。" },
+            { en:"shy", pos:"adj.", cn:"害羞的", sentence:"The <strong>shy</strong> girl blushed when asked to speak in public.", trans:"当被要求公开讲话时，害羞的女孩脸红了。" },
+            { en:"porridge", pos:"n.", cn:"粥", sentence:"A bowl of hot <strong>porridge</strong> is the best breakfast on a cold morning.", trans:"在寒冷的早晨，一碗热粥是最好的早餐。" },
+            { en:"proud", pos:"adj.", cn:"自豪的", sentence:"Her parents are extremely <strong>proud</strong> of her achievements.", trans:"她的父母为她的成就感到非常自豪。" },
+            { en:"taste", pos:"n./v.", cn:"味道；品尝", sentence:"The soup has a wonderful <strong>taste</strong> with a hint of pepper.", trans:"这汤味道极好，带有一丝胡椒味。" },
+            { en:"continue", pos:"v.", cn:"继续", sentence:"Despite the difficulties, they decided to <strong>continue</strong> the project.", trans:"尽管困难重重，他们决定继续这个项目。" },
+            { en:"wonder", pos:"v./n.", cn:"想知道；奇迹", sentence:"I <strong>wonder</strong> whether they will be able to finish the work on time.", trans:"我想知道他们能否按时完成工作。" },
+            { en:"lonely", pos:"adj.", cn:"孤独的", sentence:"Living in a big city, he often feels <strong>lonely</strong> despite being surrounded by people.", trans:"生活在大城市，尽管周围有人，他常常感到孤独。" },
+            { en:"recycle", pos:"v.", cn:"回收利用", sentence:"We should <strong>recycle</strong> paper, plastic, and glass to protect the environment.", trans:"我们应该回收纸张、塑料和玻璃以保护环境。" },
+            { en:"review", pos:"v./n.", cn:"复习；评论", sentence:"It is essential to <strong>review</strong> your notes regularly before the exam.", trans:"考前定期复习笔记至关重要。" },
+            // Page 12-13
+            { en:"media", pos:"n.", cn:"媒体（复数）", sentence:"Social <strong>media</strong> has profoundly changed the way we receive information.", trans:"社交媒体深刻改变了我们接收信息的方式。" },
+            { en:"least", pos:"adj./adv.", cn:"最少的", sentence:"He is the person who works the <strong>least</strong> but complains the most.", trans:"他是工作最少但抱怨最多的人。" },
+            { en:"cancel", pos:"v.", cn:"取消", sentence:"The outdoor concert was <strong>cancel</strong>led because of the heavy rain.", trans:"由于大雨，户外音乐会被取消了。" },
+            { en:"prince", pos:"n.", cn:"王子", sentence:"In the story, the <strong>prince</strong> traveled across the land to find true love.", trans:"在故事中，王子穿越大地寻找真爱。" },
+            { en:"diet", pos:"n.", cn:"饮食", sentence:"A balanced <strong>diet</strong> and regular exercise are keys to good health.", trans:"均衡饮食和规律运动是健康的关键。" },
+            { en:"desert", pos:"n./v.", cn:"沙漠；抛弃", sentence:"The <strong>desert</strong> is a harsh environment where water is extremely scarce.", trans:"沙漠是水源极其稀缺的恶劣环境。" },
+            { en:"classic", pos:"adj./n.", cn:"经典的；名著", sentence:"This <strong>classic</strong> novel has been translated into dozens of languages.", trans:"这部经典小说已被翻译成几十种语言。" },
+            { en:"elder", pos:"adj./n.", cn:"年长的；长辈", sentence:"We should respect our <strong>elder</strong>s and listen to their advice.", trans:"我们应该尊敬长辈，听取他们的建议。" },
+            { en:"fair", pos:"adj./n.", cn:"公平的；集市", sentence:"It's not <strong>fair</strong> to judge a person by their appearance alone.", trans:"仅凭外表评判一个人是不公平的。" },
+            { en:"aim", pos:"n./v.", cn:"目标；瞄准", sentence:"Our main <strong>aim</strong> is to improve the quality of education in rural areas.", trans:"我们的主要目标是提高农村地区的教育质量。" },
+            { en:"smart", pos:"adj.", cn:"聪明的", sentence:"A <strong>smart</strong> strategy can save both time and money.", trans:"聪明的策略可以节省时间和金钱。" },
+            { en:"lion", pos:"n.", cn:"狮子", sentence:"The <strong>lion</strong> is often called the king of the jungle for its strength.", trans:"狮子因其力量常被称为丛林之王。" },
+            { en:"benefit", pos:"n./v.", cn:"利益；有益于", sentence:"Regular exercise will <strong>benefit</strong> both your physical and mental health.", trans:"规律运动对你的身心健康都有益。" },
+            { en:"arm", pos:"n./v.", cn:"武器；手臂；武装", sentence:"The soldiers were ordered to lay down their <strong>arm</strong>s and surrender.", trans:"士兵们被命令放下武器投降。" },
+            { en:"honest", pos:"adj.", cn:"诚实的", sentence:"An <strong>honest</strong> person always admits their mistakes and learns from them.", trans:"诚实的人总是承认错误并从中学习。" },
+            { en:"crazy", pos:"adj.", cn:"疯狂的", sentence:"It's <strong>crazy</strong> to drive so fast on such a rainy night.", trans:"在这样的雨夜开这么快是疯狂的。" },
+            { en:"against", pos:"prep.", cn:"反对；倚靠", sentence:"Many people are strongly <strong>against</strong> the proposal to build a factory near the river.", trans:"许多人强烈反对在河边建工厂的提议。" },
+            { en:"junior", pos:"adj./n.", cn:"低级的；晚辈", sentence:"As a <strong>junior</strong> employee, he was eager to learn from his seniors.", trans:"作为一名初级员工，他渴望向资深同事学习。" },
+            { en:"feet", pos:"n.", cn:"脚（复数）", sentence:"After walking for ten miles, his <strong>feet</strong> were sore and swollen.", trans:"走了十英里后，他的脚又疼又肿。" },
+            { en:"fireman", pos:"n.", cn:"消防员", sentence:"The brave <strong>fireman</strong> rushed into the burning building to save the child.", trans:"勇敢的消防员冲进燃烧的大楼去救孩子。" },
+            { en:"cancer", pos:"n.", cn:"癌症", sentence:"Scientists are working tirelessly to find a cure for <strong>cancer</strong>.", trans:"科学家们正在不懈努力寻找癌症的治愈方法。" },
+            { en:"satisfy", pos:"v.", cn:"满足", sentence:"It's hard to <strong>satisfy</strong> everyone's expectations at the same time.", trans:"很难同时满足所有人的期望。" },
+            { en:"nervous", pos:"adj.", cn:"紧张的", sentence:"She felt <strong>nervous</strong> before the interview but managed to stay calm.", trans:"面试前她感到紧张，但设法保持了冷静。" },
+            { en:"survive", pos:"v.", cn:"幸存", sentence:"Only a few plants can <strong>survive</strong> in the extreme cold of the polar regions.", trans:"只有少数植物能在极地极寒中存活。" },
+            { en:"brain", pos:"n.", cn:"大脑", sentence:"The human <strong>brain</strong> is far more powerful than any supercomputer.", trans:"人类大脑比任何超级计算机都强大得多。" },
+            { en:"instruction", pos:"n.", cn:"指示；说明", sentence:"Please follow the <strong>instruction</strong>s carefully when using this machine.", trans:"使用这台机器时请仔细遵循说明。" },
+            { en:"spread", pos:"v./n.", cn:"传播", sentence:"The good news <strong>spread</strong> quickly throughout the village.", trans:"好消息迅速传遍了整个村庄。" },
+            { en:"Mrs.", pos:"n.", cn:"夫人（美式）", sentence:"<strong>Mrs.</strong> Smith has been teaching English at this school for twenty years.", trans:"史密斯夫人已经在这所学校教了二十年英语。" },
+            { en:"calm", pos:"adj./v.", cn:"平静的；使平静", sentence:"She remained <strong>calm</strong> and focused even under enormous pressure.", trans:"即使在巨大压力下，她也保持平静和专注。" },
+            { en:"influence", pos:"n./v.", cn:"影响", sentence:"Parents have a profound <strong>influence</strong> on their children's values and habits.", trans:"父母对孩子的价值观和习惯有深远影响。" },
+            { en:"opposite", pos:"adj./n./prep.", cn:"对面的；相反", sentence:"The bookstore is on the <strong>opposite</strong> side of the street from the bank.", trans:"书店在银行街对面。" },
+            { en:"hunt", pos:"v./n.", cn:"打猎", sentence:"In ancient times, people had to <strong>hunt</strong> for food to survive.", trans:"在古代，人们不得不打猎获取食物以求生存。" },
+            { en:"area", pos:"n.", cn:"区域", sentence:"This <strong>area</strong> is famous for its beautiful beaches and fresh seafood.", trans:"这个区域以其美丽的海滩和新鲜海鲜而闻名。" },
+            { en:"hero", pos:"n.", cn:"英雄", sentence:"The firefighter became a national <strong>hero</strong> after saving three children.", trans:"这位消防员在救出三个孩子后成为了全国英雄。" },
+            { en:"advantage", pos:"n.", cn:"优势", sentence:"Being bilingual gives you a significant <strong>advantage</strong> in the job market.", trans:"会双语在就业市场给你显著优势。" },
+            { en:"giraffe", pos:"n.", cn:"长颈鹿", sentence:"The <strong>giraffe</strong> is the tallest animal in the world, reaching up to six meters.", trans:"长颈鹿是世界上最高的动物，可达六米。" },
+            { en:"tour", pos:"n./v.", cn:"旅行；参观", sentence:"They went on a guided <strong>tour</strong> of the ancient city to learn about its history.", trans:"他们参加了古城导览游，了解其历史。" },
+            { en:"movie", pos:"n.", cn:"电影", sentence:"The <strong>movie</strong> was so touching that many audience members cried.", trans:"这部电影非常感人，许多观众都哭了。" },
+            { en:"scissors", pos:"n.", cn:"剪刀", sentence:"She used a pair of sharp <strong>scissors</strong> to cut the paper into shapes.", trans:"她用一把锋利的剪刀把纸剪成各种形状。" },
+            { en:"amazing", pos:"adj.", cn:"令人惊异的", sentence:"The view from the top of the mountain was truly <strong>amazing</strong>.", trans:"山顶的景色真是令人惊叹。" },
+            { en:"community", pos:"n.", cn:"社区", sentence:"The local <strong>community</strong> organized a clean-up event to improve the neighborhood.", trans:"当地社区组织了一次清洁活动来改善街区环境。" },
+            // Page 14-15
+            { en:"ability", pos:"n.", cn:"能力", sentence:"She has the <strong>ability</strong> to stay calm and make quick decisions in emergencies.", trans:"她有在紧急情况下保持冷静并迅速做出决定的能力。" },
+            { en:"journey", pos:"n.", cn:"旅行", sentence:"Life is like a <strong>journey</strong>, full of surprises and challenges.", trans:"人生就像一场旅行，充满惊喜和挑战。" },
+            { en:"pronounce", pos:"v.", cn:"发音", sentence:"Many English learners find it difficult to <strong>pronounce</strong> the 'th' sound correctly.", trans:"许多英语学习者发现正确发出' th '音很困难。" },
+            { en:"search", pos:"n./v.", cn:"搜索", sentence:"The police conducted a thorough <strong>search</strong> of the area for the missing child.", trans:"警方对该地区进行了彻底的搜索以寻找失踪儿童。" },
+            { en:"kind", pos:"n./adj.", cn:"种类；善良的", sentence:"This <strong>kind</strong> of flower only blooms in early spring.", trans:"这种花只在早春开放。" },
+            { en:"therefore", pos:"adv.", cn:"因此", sentence:"He didn't study hard; <strong>therefore</strong>, he failed the exam.", trans:"他没有努力学习；因此，他考试不及格。" },
+            { en:"champion", pos:"n.", cn:"冠军", sentence:"She trained for years to become the world <strong>champion</strong> in swimming.", trans:"她训练多年才成为游泳世界冠军。" },
+            { en:"relax", pos:"v.", cn:"放松", sentence:"Listening to soft music helps me <strong>relax</strong> after a long day of work.", trans:"听轻音乐帮助我在漫长的一天工作后放松。" },
+            { en:"fear", pos:"n./v.", cn:"害怕", sentence:"The only thing we have to <strong>fear</strong> is fear itself.", trans:"我们唯一需要害怕的就是恐惧本身。" },
+            { en:"judge", pos:"n./v.", cn:"法官；判断", sentence:"The <strong>judge</strong> listened carefully to both sides before making a decision.", trans:"法官在做出决定前仔细听取了双方意见。" },
+            { en:"energy", pos:"n.", cn:"能量", sentence:"Solar <strong>energy</strong> is clean, renewable, and increasingly important today.", trans:"太阳能清洁、可再生，在今天越来越重要。" },
+            { en:"join", pos:"v.", cn:"加入", sentence:"We warmly welcome everyone to <strong>join</strong> our reading club.", trans:"我们热烈欢迎每个人加入我们的读书俱乐部。" },
+            { en:"mall", pos:"n.", cn:"购物中心", sentence:"The new shopping <strong>mall</strong> has a cinema, restaurants, and hundreds of stores.", trans:"新的购物中心有电影院、餐厅和数百家商店。" },
+            { en:"include", pos:"v.", cn:"包括", sentence:"The price of the tour <strong>include</strong>s accommodation and three meals a day.", trans:"旅游价格包括住宿和一日三餐。" },
+            { en:"disaster", pos:"n.", cn:"灾难", sentence:"The earthquake was a terrible <strong>disaster</strong> that destroyed the entire town.", trans:"地震是一场可怕的灾难，摧毁了整个城镇。" },
+            { en:"weak", pos:"adj.", cn:"虚弱的", sentence:"After recovering from the illness, he felt <strong>weak</strong> and needed more rest.", trans:"从病中恢复后，他感到虚弱，需要更多休息。" },
+            { en:"smooth", pos:"adj.", cn:"光滑的", sentence:"The baby's skin was as <strong>smooth</strong> as silk.", trans:"婴儿的皮肤像丝绸一样光滑。" },
+            { en:"mad", pos:"adj.", cn:"疯狂的", sentence:"He must be <strong>mad</strong> to go out in such terrible weather.", trans:"他一定是疯了，在这么恶劣的天气出去。" },
+            { en:"graduate", pos:"v./n.", cn:"毕业；毕业生", sentence:"She will <strong>graduate</strong> from university next June with a degree in law.", trans:"她将于明年六月大学毕业，获得法学学位。" },
+            { en:"literature", pos:"n.", cn:"文学", sentence:"Classical <strong>literature</strong> offers profound insights into human nature.", trans:"古典文学对人性的深刻洞察。" },
+            { en:"kilo", pos:"n.", cn:"千克", sentence:"He bought two <strong>kilo</strong>s of apples at the market this morning.", trans:"他今天早上在市场买了两千克苹果。" },
+            { en:"enemy", pos:"n.", cn:"敌人", sentence:"In the face of a common challenge, former <strong>enemy</strong> can become allies.", trans:"面对共同挑战，昔日的敌人可以成为盟友。" },
+            { en:"bean", pos:"n.", cn:"豆", sentence:"A cup of coffee and a <strong>bean</strong> paste bun is his typical breakfast.", trans:"一杯咖啡和一个豆沙包是他典型的早餐。" },
+            { en:"peace", pos:"n.", cn:"和平", sentence:"The whole world hopes for lasting <strong>peace</strong> and prosperity.", trans:"全世界都希望持久和平与繁荣。" },
+            { en:"accept", pos:"v.", cn:"接受", sentence:"It is important to <strong>accept</strong> criticism gracefully and learn from it.", trans:"优雅地接受批评并从中学习很重要。" },
+            { en:"over", pos:"prep./adv.", cn:"超过；结束", sentence:"The population of the city has grown <strong>over</strong> ten million in recent years.", trans:"近年来该市人口已超过一千万。" },
+            { en:"social", pos:"adj.", cn:"社会的", sentence:"<strong>Social</strong> media has both positive and negative effects on young people.", trans:"社交媒体对年轻人有积极和消极的影响。" },
+            { en:"rope", pos:"n.", cn:"绳子", sentence:"He used a thick <strong>rope</strong> to tie the boat to the dock.", trans:"他用一根粗绳把船系在码头上。" },
+            { en:"main", pos:"adj.", cn:"主要的", sentence:"The <strong>main</strong> reason for his success is his perseverance and hard work.", trans:"他成功的主要原因是坚持和努力。" },
+            { en:"so", pos:"conj./adv.", cn:"所以；如此", sentence:"The weather was terrible, <strong>so</strong> we decided to stay indoors.", trans:"天气很糟糕，所以我们决定待在室内。" },
+            { en:"disease", pos:"n.", cn:"疾病", sentence:"Vaccination is one of the most effective ways to prevent infectious <strong>disease</strong>.", trans:"接种疫苗是预防传染病最有效的方法之一。" },
+            { en:"fridge", pos:"n.", cn:"冰箱", sentence:"There is not much food left in the <strong>fridge</strong>, so we need to go shopping.", trans:"冰箱里剩下的食物不多了，所以我们需要去买东西。" },
+            { en:"quarter", pos:"n.", cn:"四分之一", sentence:"A <strong>quarter</strong> of the students in the class come from rural areas.", trans:"班上有四分之一的学生来自农村。" }
+        ];
+
+        // 去重并合并词性与释义
+        const uniqueMap = new Map();
+        wordBank.forEach(item => {
+            if (!uniqueMap.has(item.en)) {
+                uniqueMap.set(item.en, { ...item });
+            } else {
+                const old = uniqueMap.get(item.en);
+                if (!old.cn.includes(item.cn)) old.cn += "；" + item.cn;
+            }
+        });
+        const fullPool = Array.from(uniqueMap.values());
+
+        const praises = [
+            "你今天真的太棒了，坚持就是胜利！🌟",
+            "你的记忆力简直超群，继续保持！💪",
+            "每天进步一点点，你已经超越很多人了！🚀",
+            "认真复习的你闪闪发光，为你点赞！👍",
+            "这份毅力太令人佩服了，明天见！✨",
+            "你今天又战胜了一批单词，超厉害！🔥",
+            "学习如逆水行舟，你正在稳步前进！⛵",
+            "你的努力终将变成未来的底气！💎",
+            "太优秀了，单词小达人就是你！🏆",
+            "每天坚持40个词，积少成多，未来可期！🌈",
+            "你的专注力真让人佩服，干得漂亮！🎯",
+            "今天的你比昨天更博学了一点，真棒！📚",
+            "坚持打卡的你，自带主角光环！😎",
+            "每一个认识的单词，都是你努力的勋章！🎖️",
+            "自律给你自由，你正在路上！🛤️",
+            "看到你这么认真，单词都被你感动了！🥰",
+            "你今天的表现堪称完美，继续加油！💯",
+            "学习最怕认真二字，而你恰好最认真！🌻",
+            "再小的努力乘以365都很明显，你做到了！📈",
+            "你的大脑今天又升级啦！🧠✨",
+            "不畏难、不放弃，你是最棒的！💖",
+            "今天的复习完成了，给自己一个大大的拥抱！🤗",
+            "你专注的样子，真的特别有魅力！✨",
+            "词汇量正在悄悄暴涨，为你喝彩！🎉",
+            "每天四十分钟，英语水平大不同！🚀",
+            "你今天的认真，是明天自信的源泉！🌊",
+            "厉害了我的同学，又拿下40个单词！🥇",
+            "保持这份热爱，奔赴下一场山海！⛰️",
+            "你的坚持让平凡的日子闪闪发光！🌠",
+            "今日份单词已被你轻松拿捏！👌",
+            "一点一滴积累，终将汇成江河！🏞️",
+            "你努力的样子真好看！🌺",
+            "每一次复习都是给未来铺路，加油！🛣️",
+            "今天的任务圆满完成，奖励自己休息一下吧！🍵",
+            "你的自律让人佩服，继续冲！⚡",
+            "单词杀手非你莫属，明天继续！🗡️",
+            "不断重复就是记忆的秘诀，你做对了！🔁",
+            "今天的你超有毅力，给你比心！💗",
+            "哪怕只记住一个词，也是实打实的进步！🌱",
+            "你正在一步步变成更优秀的自己！🦋",
+            "今天又是元气满满学习的一天！☀️",
+            "为你今天的坚持鼓掌，太棒啦！👏",
+            "记忆力在一次次复习中越来越强！🧩",
+            "你的勤奋是最好的天赋！🌟",
+            "日拱一卒，功不唐捐，你正在收获！🎁",
+            "今天也稳稳地完成了任务，真靠谱！🛡️",
+            "有始有终，你具备优秀的品质！🏅",
+            "这些单词已经刻进你的DNA里了！🧬",
+            "你今天真棒，明天也要继续哦！📅",
+            "把复习变成习惯，你已经赢了一大半！🥂",
+            "每天前进一小步，人生前进一大步！🚶‍♂️",
+            "自信来源于积累，你今天又增加了底气！💪",
+            "优秀不是一种行为，而是一种习惯！🌿",
+            "今天状态满分，单词全都拿下！🎯",
+            "厉害的人都在默默努力，说的就是你！🤫",
+            "复习完成，你离目标又近了一步！🎯",
+            "你的未来藏在你现在的努力里，加油！🌅",
+            "今天的你依旧没有让自己失望！👏",
+            "坚持本身就是一件很酷的事，你很酷！😎",
+            "又解锁了今日份成就，给自己点个赞！👍"
+        ];
+
+        function getTodayString() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+        function getSeedFromDate(dateStr) {
+            let hash = 0;
+            for (let i = 0; i < dateStr.length; i++) {
+                hash = (hash << 5) - hash + dateStr.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash);
+        }
+        function seededShuffle(arr, seed) {
+            const copy = [...arr];
+            let s = seed;
+            function rand() {
+                s = (s * 9301 + 49297) % 233280;
+                return s / 233280;
+            }
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        const DAILY_LIMIT = 40;
+        const MID_LIMIT = 20;
+        const todayStr = getTodayString();
+        const daySeed = getSeedFromDate(todayStr);
+        const todayWords = seededShuffle(fullPool, daySeed).slice(0, DAILY_LIMIT);
+        const dayIndex = Math.floor(new Date().getTime() / 86400000);
+        const todayPraise = praises[dayIndex % praises.length];
+
+        let stage = "welcome";
+        let currentIndex = 0;
+        let results = new Array(todayWords.length).fill(null);
+
+        const cardEl = document.getElementById("card");
+        const headerEl = document.getElementById("header");
+        const progressTextEl = document.getElementById("progress-text");
+        const progressFillEl = document.getElementById("progress-fill");
+
+        function buildWrongHtml(startIdx, endIdx) {
+            const wrong = [];
+            for (let i = startIdx; i < endIdx; i++) {
+                if (results[i] === false) {
+                    wrong.push({ ...todayWords[i], order: i + 1 });
+                }
+            }
+            if (wrong.length === 0) {
+                return `<div style="text-align:center; color:#27ae60; padding:12px; font-weight:600;">太棒了！这阶段单词全部认识 🎉</div>`;
+            }
+            return wrong.map(item => `
+                <div class="wrong-item">
+                    <div>
+                        <span class="wrong-word">${item.order}. ${item.en}</span>
+                        <span class="wrong-meaning">[${item.pos}] ${item.cn}</span>
+                    </div>
+                    <div class="wrong-sentence">${item.sentence} <span style="color:#999;">${item.trans}</span></div>
+                </div>
+            `).join("");
+        }
+
+        function render() {
+            cardEl.classList.remove("fade-in");
+            void cardEl.offsetWidth;
+            cardEl.classList.add("fade-in");
+
+            if (stage === "welcome") {
+                headerEl.style.display = "none";
+                cardEl.innerHTML = `
+                    <div class="welcome-title">欢迎进入<br>今日份复习</div>
+                    <div class="daily-badge">📅 ${todayStr} · 每日限定40词</div>
+                    <div class="welcome-sub">每20词阶段小结，同一天可重复复习</div>
+                    <div class="tap-hint" style="margin-top:22px;">点击卡片开始</div>
+                `;
+            }
+            else if (stage === "en") {
+                headerEl.style.display = "flex";
+                updateProgress();
+                const w = todayWords[currentIndex];
+                cardEl.innerHTML = `
+                    <div class="word-en" id="word-area">${w.en}</div>
+                    <div class="phonetic" id="phonetic-area">/${w.en.toLowerCase()}/</div>
+                    <div class="tap-hint" id="tap-hint">点击单词查看词性、释义与高阶例句</div>
+                    <div class="btn-group">
+                        <button class="btn btn-unknown" id="btn-unknown">不认识</button>
+                        <button class="btn btn-known" id="btn-known">认识</button>
+                    </div>
+                `;
+
+                document.getElementById("word-area").addEventListener("click", () => { stage = "cn"; render(); });
+                document.getElementById("phonetic-area").addEventListener("click", () => { stage = "cn"; render(); });
+                document.getElementById("tap-hint").addEventListener("click", () => { stage = "cn"; render(); });
+
+                document.getElementById("btn-known").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    results[currentIndex] = true;
+                    stage = "cn";
+                    render();
+                });
+                document.getElementById("btn-unknown").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    results[currentIndex] = false;
+                    stage = "cn";
+                    render();
+                });
+            }
+            else if (stage === "cn") {
+                updateProgress();
+                const w = todayWords[currentIndex];
+                cardEl.innerHTML = `
+                    <div class="word-cn"><span class="pos-tag">${w.pos}</span>${w.cn}</div>
+                    <div class="divider"></div>
+                    <div class="sentence">
+                        ${w.sentence}
+                        <span class="cn-trans">${w.trans}</span>
+                    </div>
+                    <button class="next-btn" id="next-btn">
+                        ${currentIndex < todayWords.length - 1 ? "下一个单词" : "查看最终总统计"}
+                    </button>
+                `;
+
+                document.getElementById("next-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (currentIndex === MID_LIMIT - 1) {
+                        stage = "mid";
+                    } else if (currentIndex < todayWords.length - 1) {
+                        currentIndex++;
+                        stage = "en";
+                    } else {
+                        stage = "finish";
+                    }
+                    render();
+                });
+            }
+            else if (stage === "mid") {
+                headerEl.style.display = "none";
+                const known20 = results.slice(0, MID_LIMIT).filter(r => r === true).length;
+                const acc20 = Math.round((known20 / MID_LIMIT) * 100);
+                const wrongHtml20 = buildWrongHtml(0, MID_LIMIT);
+
+                cardEl.innerHTML = `
+                    <div class="result-container">
+                        <div class="result-title">前 20 词阶段小结</div>
+                        <div class="accuracy-box">
+                            阶段正确率：<span class="accuracy-num">${acc20}%</span>
+                            <div style="font-size:13px; font-weight:normal; color:#777; margin-top:4px;">
+                                认识 ${known20} 个 / 不认识 ${MID_LIMIT - known20} 个
+                            </div>
+                        </div>
+                        <div class="wrong-list-title">前20词中不认识的单词：</div>
+                        <div class="wrong-list">${wrongHtml20}</div>
+                        <button class="next-btn" id="continue-btn" style="margin-top:18px;">继续复习后 20 词</button>
+                    </div>
+                `;
+
+                document.getElementById("continue-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    currentIndex = MID_LIMIT;
+                    stage = "en";
+                    render();
+                });
+            }
+            else if (stage === "finish") {
+                headerEl.style.display = "none";
+                const knownCount = results.filter(r => r === true).length;
+                const accuracy = Math.round((knownCount / todayWords.length) * 100);
+                const wrongHtmlAll = buildWrongHtml(0, todayWords.length);
+
+                cardEl.innerHTML = `
+                    <div class="result-container">
+                        <div class="result-title">今日40词总统计</div>
+                        <div class="accuracy-box">
+                            总正确率：<span class="accuracy-num">${accuracy}%</span>
+                            <div style="font-size:13px; font-weight:normal; color:#777; margin-top:4px;">
+                                认识 ${knownCount} 个 / 不认识 ${todayWords.length - knownCount} 个
+                            </div>
+                        </div>
+                        <div class="praise-box">💬 ${todayPraise}</div>
+                        <div class="wrong-list-title">全部40词中不认识的单词汇总：</div>
+                        <div class="wrong-list">${wrongHtmlAll}</div>
+                        <button class="reset-btn" id="reset-btn">重复复习今日40词</button>
+                        <div class="congrats-footer">恭喜复习完今天的单词</div>
+                    </div>
+                `;
+
+                document.getElementById("reset-btn").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    resetAll();
+                });
+            }
+        }
+
+        function updateProgress() {
+            progressTextEl.textContent = `${currentIndex + 1} / ${todayWords.length}`;
+            const percent = ((currentIndex + 1) / todayWords.length) * 100;
+            progressFillEl.style.width = percent + "%";
+        }
+
+        function resetAll() {
+            stage = "welcome";
+            currentIndex = 0;
+            results = new Array(todayWords.length).fill(null);
+            render();
+        }
+
+        cardEl.addEventListener("click", () => {
+            if (stage === "welcome") {
+                stage = "en";
+                render();
+            }
+        });
+
+        render();
+    </script>
+</body>
+</html>
